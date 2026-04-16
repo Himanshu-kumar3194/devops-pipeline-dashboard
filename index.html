@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Pipeline Visualizer | CI/CD Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/themes.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-rocket"></i>
+                <span>PipelinePro</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-view="pipeline">
+                    <i class="fas fa-code-branch"></i>
+                    <span>Pipeline</span>
+                </a>
+                <a href="#" class="nav-item" data-view="tasks">
+                    <i class="fas fa-tasks"></i>
+                    <span>Tasks</span>
+                </a>
+                <a href="#" class="nav-item" data-view="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" class="nav-item" data-view="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="theme-toggle">
+                <i class="fas fa-sun"></i>
+                <label class="switch">
+                    <input type="checkbox" id="themeSwitch">
+                    <span class="slider round"></span>
+                </label>
+                <i class="fas fa-moon"></i>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search pipelines, tasks...">
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon"><i class="fas fa-bell"></i></button>
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?background=0D9488&color=fff&name=Dev+Ops" alt="User">
+                        <span>Alex Johnson</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-info">
+                            <h3>Success Rate</h3>
+                            <div class="stat-value" id="successRate">98.5%</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info">
+                            <h3>Avg Build Time</h3>
+                            <div class="stat-value" id="avgBuildTime">2.4m</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="stat-info">
+                            <h3>Failed Deployments</h3>
+                            <div class="stat-value" id="failedDeploys">3</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        <div class="stat-info">
+                            <h3>Active Pipelines</h3>
+                            <div class="stat-value" id="activePipelines">12</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Deployment Trends</h3>
+                        <select id="chartPeriod">
+                            <option value="7">Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                    <canvas id="deploymentChart"></canvas>
+                </div>
+
+                <div class="recent-pipelines">
+                    <h3>Recent Pipelines</h3>
+                    <div class="pipeline-list" id="recentPipelineList"></div>
+                </div>
+            </div>
+
+            <!-- Pipeline View -->
+            <div id="pipeline-view" class="view">
+                <div class="pipeline-controls">
+                    <button class="btn-primary" id="newPipelineBtn">
+                        <i class="fas fa-plus"></i> New Pipeline
+                    </button>
+                    <div class="filter-group">
+                        <select id="pipelineFilter">
+                            <option value="all">All Status</option>
+                            <option value="success">Success</option>
+                            <option value="running">Running</option>
+                            <option value="failed">Failed</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pipeline-board" id="pipelineBoard"></div>
+            </div>
+
+            <!-- Tasks View -->
+            <div id="tasks-view" class="view">
+                <div class="tasks-header">
+                    <h2>Task Management</h2>
+                    <button class="btn-primary" id="addTaskBtn">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </div>
+                <div class="task-columns">
+                    <div class="task-column" data-status="todo">
+                        <div class="column-header">
+                            <h3><i class="fas fa-circle"></i> To Do</h3>
+                            <span class="task-count" id="todoCount">0</span>
+                        </div>
+                        <div class="task-list" id="todoTasks" data-status="todo"></div>
+                    </div>
+                    <div class="task-column" data-status="in-progress">
+                        <div class="column-header">
+                            <h3><i class="fas fa-spinner"></i> In Progress</h3>
+                            <span class="task-count" id="progressCount">0</span>
+                        </div>
+                        <div class="task-list" id="progressTasks" data-status="in-progress"></div>
+                    </div>
+                    <div class="task-column" data-status="done">
+                        <div class="column-header">
+                            <h3><i class="fas fa-check-circle"></i> Done</h3>
+                            <span class="task-count" id="doneCount">0</span>
+                        </div>
+                        <div class="task-list" id="doneTasks" data-status="done"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="analytics-view" class="view">
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Build Success Rate</h3>
+                        <canvas id="successRateChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Pipeline Duration (mins)</h3>
+                        <canvas id="durationChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Top Contributors</h3>
+                        <div id="contributorsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view">
+                <div class="settings-container">
+                    <div class="settings-group">
+                        <h3>General Settings</h3>
+                        <label class="setting-item">
+                            <span>Auto-refresh dashboard (seconds)</span>
+                            <input type="number" id="autoRefresh" value="30" min="5" max="300">
+                        </label>
+                        <label class="setting-item">
+                            <span>Show notifications</span>
+                            <input type="checkbox" id="showNotifications" checked>
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <h3>Data Management</h3>
+                        <button class="btn-secondary" id="exportDataBtn">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                        <button class="btn-danger" id="clearDataBtn">
+                            <i class="fas fa-trash"></i> Clear All Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Task</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="taskTitle" placeholder="Task title" class="task-input">
+                <textarea id="taskDesc" placeholder="Task description" rows="3"></textarea>
+                <select id="taskPriority">
+                    <option value="low">Low Priority</option>
+                    <option value="medium" selected>Medium Priority</option>
+                    <option value="high">High Priority</option>
+                </select>
+                <select id="taskAssignee">
+                    <option value="Alex">Alex Johnson</option>
+                    <option value="Sarah">Sarah Chen</option>
+                    <option value="Mike">Mike Ross</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closeModal">Cancel</button>
+                <button class="btn-primary" id="saveTask">Save Task</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/pipeline.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
